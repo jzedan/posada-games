@@ -88,6 +88,11 @@ p { margin: 0; line-height: 1.45; }
 .verse .tr { display: block; margin-top: 6px; font-size: .78em; font-weight: 600; font-style: italic; color: var(--muted); line-height: 1.35; }
 .verse.all .tr { color: #4f4a7a; }
 .verse .tr.stage { margin: 0 0 8px; }
+.en-i { font-weight: 600; font-style: italic; color: var(--muted); font-size: .85em; }
+.en-l { display: block; font-size: .9em; color: var(--muted); opacity: .85; margin-top: 2px; }
+.btn .en-b, .clock .en-b { display: block; font-size: .72rem; font-weight: 600; opacity: .8; line-height: 1.1; }
+.card .hint { font-size: .95rem; margin-top: 8px; }
+.en-song { text-align: center; font-style: italic; font-weight: 600; color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.25rem); margin-top: -6px; }
 .en-t { display: block; font-size: .75em; font-weight: 600; font-style: italic; color: var(--muted); }
 .big { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.35; text-align: center; }
 
@@ -203,38 +208,38 @@ function stopTimer() { if (timer.id) clearInterval(timer.id); timer.id = null; t
 
 function viewPlan() {
   var steps = [
-    ['0:00', 'Cantar la Posada', 'Peregrinos afuera y posaderos adentro: 4 versos cada uno, y todos cantan «Entren santos peregrinos» al abrir la puerta. Al final, una oración breve frente al nacimiento.', '#ffb300'],
-    ['0:15', 'Mímica', 'Sin sonidos y sin hablar. 60 segundos por turno. Todas las cartas son para todos.', '#e6007e'],
-    ['0:45', 'Dibuja y Adivina', 'Se dibuja en el pizarrón, sin letras ni palabras. 60 segundos por turno.', '#12b5b0'],
-    ['1:15', 'Lotería', 'Cada niño con su tabla impresa y frijoles. El iPad saca las cartas.', '#e6007e'],
-    ['1:35', 'La Piñata', 'Del más pequeño al más grande. Una canción completa por niño.', '#ffb300']
+    ['0:00', 'Cantar la Posada', 'Peregrinos afuera y posaderos adentro: 4 versos cada uno, y todos cantan «Entren santos peregrinos» al abrir la puerta. Al final, una oración breve frente al nacimiento.', '#ffb300', 'Sing the Posada', 'Pilgrims outside, innkeepers inside: 4 verses each, then everyone sings "Entren santos peregrinos" as the door opens. End with a short prayer at the nativity.'],
+    ['0:15', 'Mímica', 'Sin sonidos y sin hablar. 60 segundos por turno. Todas las cartas son para todos.', '#e6007e', 'Charades', 'No sounds, no talking. 60 seconds per turn. Every card is for everyone.'],
+    ['0:45', 'Dibuja y Adivina', 'Se dibuja en el pizarrón, sin letras ni palabras. 60 segundos por turno.', '#12b5b0', 'Draw and Guess', 'Draw on the board, no letters or words. 60 seconds per turn.'],
+    ['1:15', 'Lotería', 'Cada niño con su tabla impresa y frijoles. El iPad saca las cartas.', '#e6007e', 'Mexican bingo', 'Each child has a printed board and beans. The iPad calls the cards.'],
+    ['1:35', 'La Piñata', 'Del más pequeño al más grande. Una canción completa por niño.', '#ffb300', 'The Piñata', 'Youngest to oldest. One full song per child.']
   ];
-  return '<div class="wrap"><h2>El plan de la noche</h2><div class="steps">' + steps.map(function (s) {
-    return '<div class="step" style="--c:' + s[3] + '"><time>' + s[0] + '</time><b>' + s[1] + '</b><span>' + s[2] + '</span></div>';
+  return '<div class="wrap"><h2>El plan de la noche <span class="en-t">Tonight\'s plan</span></h2><div class="steps">' + steps.map(function (s) {
+    return '<div class="step" style="--c:' + s[3] + '"><time>' + s[0] + '</time><b>' + s[1] + ' <span class="en-i">' + s[4] + '</span></b><span>' + s[2] + '<i class="en-l">' + s[5] + '</i></span></div>';
   }).join('') + '</div>' +
-  '<div class="box"><b>Cómo se juega con el iPad</b><ul>' +
-  '<li>Formen 3 equipos mezclando edades y familias.</li>' +
-  '<li>Quien pasa al frente toca la carta para verla, y la vuelve a tocar para esconderla.</li>' +
-  '<li>Toquen Empezar para el reloj. Si su equipo adivina, sumen un punto abajo.</li>' +
-  '<li>Los más pequeños pueden pasar con su mamá, su papá o un hermano.</li>' +
-  '<li>Nadie queda eliminado: todos pasan al menos dos veces.</li></ul></div></div>';
+  '<div class="box"><b>Cómo se juega con el iPad <span class="en-i">How to play with the iPad</span></b><ul>' +
+  '<li>Formen 3 equipos mezclando edades y familias.<i class="en-l">Make 3 teams, mixing ages and families.</i></li>' +
+  '<li>Quien pasa al frente toca la carta para verla, y la vuelve a tocar para esconderla.<i class="en-l">The player up front taps the card to see it, and taps again to hide it.</i></li>' +
+  '<li>Toquen Empezar para el reloj. Si su equipo adivina, sumen un punto abajo.<i class="en-l">Tap Start for the timer. If the team guesses, add a point below.</i></li>' +
+  '<li>Los más pequeños pueden pasar con su mamá, su papá o un hermano.<i class="en-l">The youngest can go up with a parent or a sibling.</i></li>' +
+  '<li>Nadie queda eliminado: todos pasan al menos dos veces.<i class="en-l">Nobody is out: everyone goes at least twice.</i></li></ul></div></div>';
 }
 
 function viewGame(name) {
   var d = deck(name), c = DECKS[name][d.order[d.i]], secs = SECONDS[name];
   var color = name === 'mimica' ? '#e6007e' : '#12b5b0';
-  var rule = name === 'mimica' ? 'Actúa sin sonidos y sin hablar. Tu equipo adivina.' : 'Dibuja en el pizarrón, sin letras ni palabras. Tu equipo adivina.';
+  var rule = name === 'mimica' ? 'Actúa sin sonidos y sin hablar. Tu equipo adivina.<br><i>Act it out with no sounds and no talking. Your team guesses.</i>' : 'Dibuja en el pizarrón, sin letras ni palabras. Tu equipo adivina.<br><i>Draw on the board, no letters or words. Your team guesses.</i>';
   var face = d.open
     ? '<span class="pic">' + c[0] + '</span><span class="es">' + c[1] + '</span><span class="en">' + c[2] + '</span>'
-    : '<span class="es">Toca para ver la carta</span><span class="en">Solo la ve quien pasa al frente</span>';
-  var clock = timer.done ? '¡Tiempo!' : (timer.id ? timer.left : secs);
+    : '<span class="es">Toca para ver la carta</span><span class="en">Tap to see the card</span><span class="hint">Solo la ve quien pasa al frente · Only the player up front looks</span>';
+  var clock = timer.done ? '¡Tiempo! <small class="en-b">Time!</small>' : (timer.id ? timer.left : secs);
   return '<div class="wrap game"><p class="hint">' + rule + '</p>' +
     '<button class="card' + (d.open ? '' : ' back') + '" style="--c:' + color + '" data-act="flip" aria-label="' + (d.open ? 'Esconder la carta' : 'Ver la carta') + '">' + face + '</button>' +
-    '<div class="row"><button class="btn" data-act="prev">Anterior</button>' +
-    '<button class="btn go" data-act="time">' + (timer.id ? 'Parar el reloj' : 'Empezar ' + secs + ' s') + '</button>' +
+    '<div class="row"><button class="btn" data-act="prev">Anterior<small class="en-b">Back</small></button>' +
+    '<button class="btn go" data-act="time">' + (timer.id ? 'Parar el reloj<small class="en-b">Stop timer</small>' : 'Empezar ' + secs + ' s<small class="en-b">Start</small>') + '</button>' +
     '<span class="clock' + (timer.done ? ' done' : '') + '" id="clock" aria-live="polite">' + clock + '</span>' +
-    '<button class="btn next" data-act="next">Siguiente carta</button></div>' +
-    '<p class="count">Carta ' + (d.i + 1) + ' de ' + d.order.length + '</p></div>';
+    '<button class="btn next" data-act="next">Siguiente carta<small class="en-b">Next card</small></button></div>' +
+    '<p class="count">Carta ' + (d.i + 1) + ' de ' + d.order.length + ' · Card ' + (d.i + 1) + ' of ' + d.order.length + '</p></div>';
 }
 
 function viewPosada() {
@@ -258,25 +263,27 @@ function viewLoteria() {
   var L = lot(), c = L.n ? LOTERIA[L.order[L.n - 1]] : null, done = L.n >= LOTERIA.length;
   var face = c
     ? '<span class="pic">' + c[0] + '</span><span class="es">' + c[1] + '</span><span class="en">' + c[2] + '</span>'
-    : '<span class="es">¡Listos con sus frijoles!</span><span class="en">Toca Sacar carta para empezar</span>';
+    : '<span class="es">¡Listos con sus frijoles!</span><span class="en">Get your beans ready!</span><span class="hint">Toca Sacar carta para empezar · Tap Sacar carta (Draw a card) to start</span>';
   var called = '';
   for (var i = L.n - 1; i >= 0; i--) {
     var k = LOTERIA[L.order[i]];
     called += '<li' + (i === L.n - 1 ? ' class="last"' : '') + '><span class="emo-s">' + k[0] + '</span>' + k[1] + '<span class="en-s">' + k[2] + '</span></li>';
   }
-  return '<div class="wrap game"><p class="hint">Cada niño usa su tabla impresa y pone un frijol en el dibujo que sale. Gana quien llena 4 en línea o las 4 esquinas y grita «¡Posada!».</p>' +
+  return '<div class="wrap game"><p class="hint">Cada niño usa su tabla impresa y pone un frijol en el dibujo que sale. Gana quien llena 4 en línea o las 4 esquinas y grita «¡Posada!».<br><i>Each child uses a printed board and puts a bean on the picture called. Fill 4 in a row or the 4 corners and shout "¡Posada!" to win.</i></p>' +
     '<div class="card' + (c ? '' : ' back') + '" style="--c:#ffb300">' + face + '</div>' +
-    '<div class="row"><button class="btn" data-act="newgame">' + (lotConfirm ? '¿Seguro? Toca otra vez' : 'Nuevo juego') + '</button>' +
-    '<button class="btn go" data-act="draw"' + (done ? ' disabled' : '') + '>' + (done ? 'Ya salieron todas' : 'Sacar carta') + '</button></div>' +
-    '<p class="count">Carta ' + L.n + ' de ' + LOTERIA.length + '</p>' +
-    (L.n ? '<div class="box"><b>Ya salieron</b> <span class="hint">(la más nueva primero, para revisar al ganador)</span><ul class="called">' + called + '</ul></div>' : '') +
+    '<div class="row"><button class="btn" data-act="newgame">' + (lotConfirm ? '¿Seguro? Toca otra vez<small class="en-b">Sure? Tap again</small>' : 'Nuevo juego<small class="en-b">New game</small>') + '</button>' +
+    '<button class="btn go" data-act="draw"' + (done ? ' disabled' : '') + '>' + (done ? 'Ya salieron todas<small class="en-b">All cards called</small>' : 'Sacar carta<small class="en-b">Draw a card</small>') + '</button></div>' +
+    '<p class="count">Carta ' + L.n + ' de ' + LOTERIA.length + ' · Card ' + L.n + ' of ' + LOTERIA.length + '</p>' +
+    (L.n ? '<div class="box"><b>Ya salieron <span class="en-i">Already called</span></b> <span class="hint">(la más nueva primero, para revisar al ganador · newest first, to check the winner)</span><ul class="called">' + called + '</ul></div>' : '') +
     '</div>';
 }
 
 function viewPinata() {
-  return '<div class="wrap"><h2>La Piñata</h2><p class="hint">Una canción completa por niño. Los demás esperan detrás de la línea.</p>' +
+  return '<div class="wrap"><h2>La Piñata <span class="en-t">The Piñata</span></h2><p class="hint">Una canción completa por niño. Los demás esperan detrás de la línea.<br><i>One full song per child. Everyone else waits behind the line.</i></p>' +
     '<p class="big">Dale, dale, dale,<br>no pierdas el tino,<br>porque si lo pierdes,<br>pierdes el camino.</p>' +
-    '<p class="big" style="color:var(--marigold)">Ya le diste una,<br>ya le diste dos,<br>ya le diste tres,<br>¡y tu tiempo se acabó!</p></div>';
+    '<p class="en-song">Hit it, hit it, hit it, don\'t lose your aim, because if you lose it, you lose your way.</p>' +
+    '<p class="big" style="color:var(--marigold)">Ya le diste una,<br>ya le diste dos,<br>ya le diste tres,<br>¡y tu tiempo se acabó!</p>' +
+    '<p class="en-song">You hit it once, you hit it twice, you hit it three times, and your time is up!</p></div>';
 }
 
 function render() {
