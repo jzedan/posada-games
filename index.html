@@ -85,6 +85,10 @@ p { margin: 0; line-height: 1.45; }
 .verse.in { justify-self: end; }
 .verse.all { width: 100%; text-align: center; background: var(--paper); color: var(--ink); border: 0; }
 .verse.all small { color: var(--rosa); }
+.verse .tr { display: block; margin-top: 6px; font-size: .78em; font-weight: 600; font-style: italic; color: var(--muted); line-height: 1.35; }
+.verse.all .tr { color: #4f4a7a; }
+.verse .tr.stage { margin: 0 0 8px; }
+.en-t { display: block; font-size: .75em; font-weight: 600; font-style: italic; color: var(--muted); }
 .big { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.35; text-align: center; }
 
 /* scores */
@@ -167,24 +171,19 @@ var DECKS = {
 };
 
 var AFUERA = [
-  'En el nombre del cielo<br>os pido posada,<br>pues no puede andar<br>mi esposa amada.',
-  'No seas inhumano,<br>tennos caridad,<br>que el Dios de los cielos<br>te lo premiará.',
-  'Venimos rendidos<br>desde Nazaret,<br>yo soy carpintero<br>de nombre José.',
-  'Posada te pide,<br>amado casero,<br>por sólo una noche<br>la Reina del Cielo.',
-  'Mi esposa es María,<br>es Reina del Cielo,<br>y madre va a ser<br>del Divino Verbo.',
-  'Dios pague, señores,<br>vuestra caridad,<br>y que os colme el cielo<br>de felicidad.'
+  ['En el nombre del cielo,<br>os pido posada,<br>pues no puede andar<br>mi esposa amada.', 'In the name of heaven, I ask you for lodging, for my beloved wife cannot walk any further.'],
+  ['No seas inhumano,<br>tengan caridad,<br>que el Dios de los cielos<br>se los premiará.', 'Do not be inhumane, have charity, that the God of heaven will reward you for it.'],
+  ['Mi esposa es María,<br>es reina del cielo,<br>y madre va a ser<br>del Divino Verbo.', 'My wife is Mary, she is the Queen of Heaven, and she is to be the mother of the Divine Word.'],
+  ['Dios pague, señores,<br>vuestra caridad,<br>y que os colme el cielo<br>de felicidad.', 'May God repay you, sirs, for your charity, and may He fill you with the happiness of heaven.']
 ];
 var ADENTRO = [
-  'Aquí no es mesón,<br>sigan adelante,<br>yo no debo abrir,<br>no sea algún tunante.',
-  'Ya se pueden ir<br>y no molestar,<br>porque si me enfado<br>os voy a apalear.',
-  'No me importa el nombre,<br>déjenme dormir,<br>pues que yo les digo<br>que no hemos de abrir.',
-  'Pues si es una reina<br>quien lo solicita,<br>¿cómo es que de noche<br>anda tan solita?',
-  '¿Eres tú José?<br>¿Tu esposa es María?<br>Entren, peregrinos,<br>no los conocía.',
-  '¡Dichosa la casa<br>que alberga este día<br>a la Virgen pura,<br>la hermosa María!'
+  ['Aquí no es mesón,<br>sigan adelante.<br>Yo no puedo abrir,<br>no sea algún tunante.', 'This is not an inn, keep going. I cannot open, lest you be some rogue.'],
+  ['Ya se pueden ir<br>y no molestar,<br>porque si me enfado<br>os voy a apalear.', 'You may now go and not bother us, for if I get angry I will beat you.'],
+  ['¿Eres tú José?<br>¿Tu esposa es María?<br>Entren peregrinos,<br>no los conocía.', 'Are you Joseph? Is your wife Mary? Come in, pilgrims, I did not know you.'],
+  ['¡Dichosa la casa<br>que alberga este día<br>a la Virgen pura,<br>la hermosa María!', 'Blessed is the house that shelters this day the pure Virgin, the beautiful Mary!']
 ];
-var SHORT = [0, 4, 5];
 
-var state = { tab: 'plan', scores: [0, 0, 0], short: false, decks: {}, lot: null };
+var state = { tab: 'plan', scores: [0, 0, 0], decks: {}, lot: null };
 var lotConfirm = false;
 var timer = { left: 0, id: null, done: false };
 var KEY = 'juegos-posada-v1';
@@ -204,7 +203,7 @@ function stopTimer() { if (timer.id) clearInterval(timer.id); timer.id = null; t
 
 function viewPlan() {
   var steps = [
-    ['0:00', 'Cantar la Posada', 'Un grupo afuera y otro adentro. Al final, una oración breve frente al nacimiento.', '#ffb300'],
+    ['0:00', 'Cantar la Posada', 'Peregrinos afuera y posaderos adentro: 4 versos cada uno, y todos cantan «Entren santos peregrinos» al abrir la puerta. Al final, una oración breve frente al nacimiento.', '#ffb300'],
     ['0:15', 'Mímica', 'Sin sonidos y sin hablar. 60 segundos por turno. Todas las cartas son para todos.', '#e6007e'],
     ['0:45', 'Dibuja y Adivina', 'Se dibuja en el pizarrón, sin letras ni palabras. 60 segundos por turno.', '#12b5b0'],
     ['1:15', 'Lotería', 'Cada niño con su tabla impresa y frijoles. El iPad saca las cartas.', '#e6007e'],
@@ -239,15 +238,15 @@ function viewGame(name) {
 }
 
 function viewPosada() {
-  var html = '<div class="wrap"><div class="row" style="justify-content:space-between"><h2>Cantar la Posada</h2>' +
-    '<button class="btn" data-act="short">' + (state.short ? 'Ver la versión completa' : 'Ver la versión corta') + '</button></div>' +
-    '<p class="hint">Afuera cantan los peregrinos y adentro contestan los posaderos.' + (state.short ? ' Versión corta: versos 1, 5 y 6.' : '') + '</p><div class="verses">';
-  for (var i = 0; i < 6; i++) {
-    if (state.short && SHORT.indexOf(i) < 0) continue;
-    html += '<div class="verse" style="--c:#ffb300"><small>AFUERA ' + (i + 1) + '</small>' + AFUERA[i] + '</div>' +
-      '<div class="verse in" style="--c:#12b5b0"><small>ADENTRO ' + (i + 1) + '</small>' + ADENTRO[i] + '</div>';
+  var html = '<div class="wrap"><h2>Canto para pedir posada <span class="en-t">Song to ask for lodging</span></h2>' +
+    '<p class="hint">Afuera cantan los peregrinos y adentro contestan los posaderos.<br><i>Pilgrims sing outside; innkeepers answer from inside.</i></p><div class="verses">';
+  for (var i = 0; i < AFUERA.length; i++) {
+    html += '<div class="verse" style="--c:#ffb300"><small>PEREGRINOS · PILGRIMS</small>' + AFUERA[i][0] + '<span class="tr">' + AFUERA[i][1] + '</span></div>' +
+      '<div class="verse in" style="--c:#12b5b0"><small>POSADEROS · INNKEEPERS</small>' + ADENTRO[i][0] + '<span class="tr">' + ADENTRO[i][1] + '</span></div>';
   }
-  return html + '<div class="verse all"><small>TODOS JUNTOS, AL ABRIR LA PUERTA</small>Entren, santos peregrinos, peregrinos,<br>reciban este rincón,<br>que aunque es pobre la morada, la morada,<br>os la doy de corazón.</div></div></div>';
+  return html + '<div class="verse all"><small>TODOS · EVERYONE</small><span class="tr stage">(Los posaderos abren la puerta y dejan entrar a los peregrinos)<br>(The innkeepers open the door and let the pilgrims enter)</span>' +
+    '¡Entren santos peregrinos,<br>reciban este rincón,<br>que aunque es pobre la morada, la morada,<br>os la doy de corazón!' +
+    '<span class="tr">Come in, holy pilgrims, receive this corner, which although poor is the dwelling, the dwelling, I give it to you with all my heart!</span></div></div></div>';
 }
 
 function lot() {
@@ -300,7 +299,6 @@ document.addEventListener('click', function (e) {
   if (b.dataset.tab) { stopTimer(); state.tab = b.dataset.tab; document.getElementById('main').scrollTop = 0; return render(); }
   if (b.dataset.score) { var i = +b.dataset.score; state.scores[i] = Math.max(0, state.scores[i] + (+b.dataset.d)); return render(); }
   var act = b.dataset.act; if (!act) return;
-  if (act === 'short') { state.short = !state.short; return render(); }
   if (act === 'draw') { var L = lot(); if (L.n < LOTERIA.length) L.n++; return render(); }
   if (act === 'newgame') {
     if (!lotConfirm && lot().n > 0) { lotConfirm = true; return render(); }
@@ -328,7 +326,7 @@ function start(saved) {
   var s = saved && saved.scores ? saved : null;
   if (!s) { try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
   if (s && s.scores && s.scores.length === 3) {
-    state.scores = s.scores; state.short = !!s.short; state.decks = s.decks || {}; state.lot = s.lot || null;
+    state.scores = s.scores; state.decks = s.decks || {}; state.lot = s.lot || null;
     if (TABS.some(function (t) { return t[0] === s.tab; })) state.tab = s.tab;
   }
   var colors = ['#e6007e', '#ffb300', '#12b5b0', '#fffaf0', '#7ac943'], f = '';
