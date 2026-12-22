@@ -106,7 +106,7 @@ footer { flex: none; background: #121138; padding: 8px 12px; display: grid; grid
 <script>
 var TABS = [['plan', 'Plan'], ['posada', 'Cantar la Posada'], ['mimica', 'Mímica'], ['dibuja', 'Dibuja y Adivina'], ['pinata', 'Piñata']];
 var TEAMS = [['Equipo Piñata', '#e6007e'], ['Equipo Estrella', '#ffb300'], ['Equipo Burrito', '#12b5b0']];
-var SECONDS = { mimica: 45, dibuja: 60 };
+var SECONDS = { mimica: 60, dibuja: 60 };
 
 var DECKS = {
   mimica: [
@@ -186,7 +186,7 @@ function stopTimer() { if (timer.id) clearInterval(timer.id); timer.id = null; t
 function viewPlan() {
   var steps = [
     ['0:00', 'Cantar la Posada', 'Un grupo afuera y otro adentro. Al final, una oración breve frente al nacimiento.', '#ffb300'],
-    ['0:15', 'Mímica', 'Sin sonidos y sin hablar. 45 segundos por turno. Todas las cartas son para todos.', '#e6007e'],
+    ['0:15', 'Mímica', 'Sin sonidos y sin hablar. 60 segundos por turno. Todas las cartas son para todos.', '#e6007e'],
     ['0:45', 'Dibuja y Adivina', 'Se dibuja en el pizarrón, sin letras ni palabras. 60 segundos por turno.', '#12b5b0'],
     ['1:15', 'La Piñata', 'Del más pequeño al más grande. Una canción completa por niño.', '#ffb300']
   ];
