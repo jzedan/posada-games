@@ -58,7 +58,7 @@ p { margin: 0; line-height: 1.45; }
 .card { background: var(--paper); color: var(--ink); border-radius: 28px; min-height: min(46vh, 430px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; gap: 4px; border: 8px solid var(--c); width: 100%; }
 .card .pic { font-size: clamp(5rem, 20vh, 10rem); line-height: 1.1; }
 .card .es { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 5.2vw, 3.2rem); line-height: 1.1; text-wrap: balance; }
-.card .en { font-size: 1.2rem; color: #6b678a; font-style: italic; }
+.card .en { font-size: clamp(1.4rem, 3.6vw, 2.2rem); font-weight: 700; color: #4f4a7a; line-height: 1.15; text-wrap: balance; }
 .card.back { background: repeating-linear-gradient(45deg, var(--night-2) 0 22px, #33308a 22px 44px); color: var(--paper); }
 .card.back .es { color: var(--marigold); }
 .card.back .en { color: var(--muted); font-style: normal; }
@@ -75,6 +75,8 @@ p { margin: 0; line-height: 1.45; }
 .called li { background: #3a3790; border-radius: 999px; padding: 6px 14px 6px 8px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .called li.last { background: var(--marigold); color: var(--ink); }
 .called .emo-s { font-size: 1.5rem; line-height: 1; }
+.called .en-s { font-weight: 600; opacity: .8; }
+.called .en-s::before { content: "· "; }
 
 /* songs */
 .verses { display: grid; gap: 10px; }
@@ -115,7 +117,11 @@ var LOTERIA = [
   ['🌟', 'La Estrella', 'Star'], ['🪅', 'La Piñata', 'Piñata'], ['🕯️', 'La Vela', 'Candle'], ['🔔', 'La Campana', 'Bell'],
   ['🎁', 'El Regalo', 'Present'], ['🎄', 'El Árbol', 'Tree'], ['👼', 'El Ángel', 'Angel'], ['🫏', 'El Burro', 'Donkey'],
   ['🐑', 'El Borrego', 'Sheep'], ['🫔', 'El Tamal', 'Tamal'], ['☕', 'El Ponche', 'Punch'], ['🍬', 'El Dulce', 'Candy'],
-  ['👑', 'La Corona', 'Crown'], ['🐫', 'El Camello', 'Camel'], ['🥁', 'El Tambor', 'Drum'], ['🌙', 'La Luna', 'Moon']
+  ['👑', 'La Corona', 'Crown'], ['🐫', 'El Camello', 'Camel'], ['🥁', 'El Tambor', 'Drum'], ['🌙', 'La Luna', 'Moon'],
+  ['🎅', 'Santa Claus', 'Santa Claus'], ['🦌', 'El Reno', 'Reindeer'], ['⛄', 'El Muñeco de Nieve', 'Snowman'], ['🕊️', 'La Paloma', 'Dove'],
+  ['👶', 'El Niño Jesús', 'Baby Jesus'], ['⛪', 'La Iglesia', 'Church'], ['🛖', 'El Pesebre', 'Stable'], ['🍪', 'La Galleta', 'Cookie'],
+  ['🧦', 'El Calcetín', 'Stocking'], ['🛷', 'El Trineo', 'Sled'], ['🌺', 'La Nochebuena', 'Poinsettia'], ['❄️', 'El Copo de Nieve', 'Snowflake'],
+  ['🧣', 'La Bufanda', 'Scarf'], ['🍊', 'La Naranja', 'Orange'], ['🥜', 'Los Cacahuates', 'Peanuts'], ['🎸', 'La Guitarra', 'Guitar']
 ];
 var TEAMS = [['Equipo Piñata', '#e6007e'], ['Equipo Estrella', '#ffb300'], ['Equipo Burrito', '#12b5b0']];
 var SECONDS = { mimica: 60, dibuja: 60 };
@@ -257,9 +263,9 @@ function viewLoteria() {
   var called = '';
   for (var i = L.n - 1; i >= 0; i--) {
     var k = LOTERIA[L.order[i]];
-    called += '<li' + (i === L.n - 1 ? ' class="last"' : '') + '><span class="emo-s">' + k[0] + '</span>' + k[1] + '</li>';
+    called += '<li' + (i === L.n - 1 ? ' class="last"' : '') + '><span class="emo-s">' + k[0] + '</span>' + k[1] + '<span class="en-s">' + k[2] + '</span></li>';
   }
-  return '<div class="wrap game"><p class="hint">Cada niño usa su tabla impresa y pone un frijol en el dibujo que sale. Gana quien llena 3 en línea y grita «¡Posada!».</p>' +
+  return '<div class="wrap game"><p class="hint">Cada niño usa su tabla impresa y pone un frijol en el dibujo que sale. Gana quien llena 4 en línea o las 4 esquinas y grita «¡Posada!».</p>' +
     '<div class="card' + (c ? '' : ' back') + '" style="--c:#ffb300">' + face + '</div>' +
     '<div class="row"><button class="btn" data-act="newgame">' + (lotConfirm ? '¿Seguro? Toca otra vez' : 'Nuevo juego') + '</button>' +
     '<button class="btn go" data-act="draw"' + (done ? ' disabled' : '') + '>' + (done ? 'Ya salieron todas' : 'Sacar carta') + '</button></div>' +
