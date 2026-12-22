@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juegos de Posada</title>
-<meta name="claude:search" content="Party game app in Spanish for a Mexican Christmas posada with young children. The host taps through picture cards for charades (mímica) and a draw-and-guess game, runs a countdown timer, keeps score for three teams, and reads the posada and piñata song lyrics. Night-blue screen with bright papel picado colors and large cards sized for a tablet.">
+<meta name="claude:search" content="Party game app in Spanish for a Mexican Christmas posada with young children. The host taps through picture cards for charades (mímica) and a draw-and-guess game, runs a countdown timer, draws random Lotería (Mexican picture bingo) cards for printed boards, keeps score for three teams, and reads the posada and piñata song lyrics. Night-blue screen with bright papel picado colors and large cards sized for a tablet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +70,12 @@ p { margin: 0; line-height: 1.45; }
 .clock.done { color: var(--marigold); }
 .count { color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
 
+.btn:disabled { opacity: .45; cursor: default; }
+.called { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.called li { background: #3a3790; border-radius: 999px; padding: 6px 14px 6px 8px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.called li.last { background: var(--marigold); color: var(--ink); }
+.called .emo-s { font-size: 1.5rem; line-height: 1; }
+
 /* songs */
 .verses { display: grid; gap: 10px; }
 .verse { border-radius: 18px; padding: 12px 18px; font-size: clamp(1.15rem, 2.6vw, 1.6rem); font-weight: 700; line-height: 1.4; width: min(100%, 34rem); background: var(--night-2); border-left: 8px solid var(--c); }
@@ -104,7 +110,13 @@ footer { flex: none; background: #121138; padding: 8px 12px; display: grid; grid
 <footer id="scores" aria-label="Puntos por equipo"></footer>
 
 <script>
-var TABS = [['plan', 'Plan'], ['posada', 'Cantar la Posada'], ['mimica', 'Mímica'], ['dibuja', 'Dibuja y Adivina'], ['pinata', 'Piñata']];
+var TABS = [['plan', 'Plan'], ['posada', 'Cantar la Posada'], ['mimica', 'Mímica'], ['dibuja', 'Dibuja y Adivina'], ['loteria', 'Lotería'], ['pinata', 'Piñata']];
+var LOTERIA = [
+  ['🌟', 'La Estrella', 'Star'], ['🪅', 'La Piñata', 'Piñata'], ['🕯️', 'La Vela', 'Candle'], ['🔔', 'La Campana', 'Bell'],
+  ['🎁', 'El Regalo', 'Present'], ['🎄', 'El Árbol', 'Tree'], ['👼', 'El Ángel', 'Angel'], ['🫏', 'El Burro', 'Donkey'],
+  ['🐑', 'El Borrego', 'Sheep'], ['🫔', 'El Tamal', 'Tamal'], ['☕', 'El Ponche', 'Punch'], ['🍬', 'El Dulce', 'Candy'],
+  ['👑', 'La Corona', 'Crown'], ['🐫', 'El Camello', 'Camel'], ['🥁', 'El Tambor', 'Drum'], ['🌙', 'La Luna', 'Moon']
+];
 var TEAMS = [['Equipo Piñata', '#e6007e'], ['Equipo Estrella', '#ffb300'], ['Equipo Burrito', '#12b5b0']];
 var SECONDS = { mimica: 60, dibuja: 60 };
 
@@ -166,7 +178,8 @@ var ADENTRO = [
 ];
 var SHORT = [0, 4, 5];
 
-var state = { tab: 'plan', scores: [0, 0, 0], short: false, decks: {} };
+var state = { tab: 'plan', scores: [0, 0, 0], short: false, decks: {}, lot: null };
+var lotConfirm = false;
 var timer = { left: 0, id: null, done: false };
 var KEY = 'juegos-posada-v1';
 
@@ -188,7 +201,8 @@ function viewPlan() {
     ['0:00', 'Cantar la Posada', 'Un grupo afuera y otro adentro. Al final, una oración breve frente al nacimiento.', '#ffb300'],
     ['0:15', 'Mímica', 'Sin sonidos y sin hablar. 60 segundos por turno. Todas las cartas son para todos.', '#e6007e'],
     ['0:45', 'Dibuja y Adivina', 'Se dibuja en el pizarrón, sin letras ni palabras. 60 segundos por turno.', '#12b5b0'],
-    ['1:15', 'La Piñata', 'Del más pequeño al más grande. Una canción completa por niño.', '#ffb300']
+    ['1:15', 'Lotería', 'Cada niño con su tabla impresa y frijoles. El iPad saca las cartas.', '#e6007e'],
+    ['1:35', 'La Piñata', 'Del más pequeño al más grande. Una canción completa por niño.', '#ffb300']
   ];
   return '<div class="wrap"><h2>El plan de la noche</h2><div class="steps">' + steps.map(function (s) {
     return '<div class="step" style="--c:' + s[3] + '"><time>' + s[0] + '</time><b>' + s[1] + '</b><span>' + s[2] + '</span></div>';
@@ -230,6 +244,30 @@ function viewPosada() {
   return html + '<div class="verse all"><small>TODOS JUNTOS, AL ABRIR LA PUERTA</small>Entren, santos peregrinos, peregrinos,<br>reciban este rincón,<br>que aunque es pobre la morada, la morada,<br>os la doy de corazón.</div></div></div>';
 }
 
+function lot() {
+  if (!state.lot || !state.lot.order || state.lot.order.length !== LOTERIA.length) state.lot = { order: shuffle(LOTERIA.length), n: 0 };
+  return state.lot;
+}
+
+function viewLoteria() {
+  var L = lot(), c = L.n ? LOTERIA[L.order[L.n - 1]] : null, done = L.n >= LOTERIA.length;
+  var face = c
+    ? '<span class="pic">' + c[0] + '</span><span class="es">' + c[1] + '</span><span class="en">' + c[2] + '</span>'
+    : '<span class="es">¡Listos con sus frijoles!</span><span class="en">Toca Sacar carta para empezar</span>';
+  var called = '';
+  for (var i = L.n - 1; i >= 0; i--) {
+    var k = LOTERIA[L.order[i]];
+    called += '<li' + (i === L.n - 1 ? ' class="last"' : '') + '><span class="emo-s">' + k[0] + '</span>' + k[1] + '</li>';
+  }
+  return '<div class="wrap game"><p class="hint">Cada niño usa su tabla impresa y pone un frijol en el dibujo que sale. Gana quien llena 3 en línea y grita «¡Posada!».</p>' +
+    '<div class="card' + (c ? '' : ' back') + '" style="--c:#ffb300">' + face + '</div>' +
+    '<div class="row"><button class="btn" data-act="newgame">' + (lotConfirm ? '¿Seguro? Toca otra vez' : 'Nuevo juego') + '</button>' +
+    '<button class="btn go" data-act="draw"' + (done ? ' disabled' : '') + '>' + (done ? 'Ya salieron todas' : 'Sacar carta') + '</button></div>' +
+    '<p class="count">Carta ' + L.n + ' de ' + LOTERIA.length + '</p>' +
+    (L.n ? '<div class="box"><b>Ya salieron</b> <span class="hint">(la más nueva primero, para revisar al ganador)</span><ul class="called">' + called + '</ul></div>' : '') +
+    '</div>';
+}
+
 function viewPinata() {
   return '<div class="wrap"><h2>La Piñata</h2><p class="hint">Una canción completa por niño. Los demás esperan detrás de la línea.</p>' +
     '<p class="big">Dale, dale, dale,<br>no pierdas el tino,<br>porque si lo pierdes,<br>pierdes el camino.</p>' +
@@ -241,7 +279,7 @@ function render() {
     return '<button data-tab="' + t[0] + '" aria-current="' + (state.tab === t[0]) + '">' + t[1] + '</button>';
   }).join('');
   var m = document.getElementById('main'), t = state.tab;
-  m.innerHTML = t === 'posada' ? viewPosada() : t === 'pinata' ? viewPinata() : (t === 'mimica' || t === 'dibuja') ? viewGame(t) : viewPlan();
+  m.innerHTML = t === 'posada' ? viewPosada() : t === 'pinata' ? viewPinata() : t === 'loteria' ? viewLoteria() : (t === 'mimica' || t === 'dibuja') ? viewGame(t) : viewPlan();
   document.getElementById('scores').innerHTML = TEAMS.map(function (tm, i) {
     return '<div class="team" style="--c:' + tm[1] + '"><button data-score="' + i + '" data-d="-1" aria-label="Quitar un punto a ' + tm[0] + '">&minus;</button>' +
       '<div class="name">' + tm[0] + '<span class="pts">' + state.scores[i] + '</span></div>' +
@@ -252,10 +290,16 @@ function render() {
 
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act !== 'newgame') lotConfirm = false;
   if (b.dataset.tab) { stopTimer(); state.tab = b.dataset.tab; document.getElementById('main').scrollTop = 0; return render(); }
   if (b.dataset.score) { var i = +b.dataset.score; state.scores[i] = Math.max(0, state.scores[i] + (+b.dataset.d)); return render(); }
   var act = b.dataset.act; if (!act) return;
   if (act === 'short') { state.short = !state.short; return render(); }
+  if (act === 'draw') { var L = lot(); if (L.n < LOTERIA.length) L.n++; return render(); }
+  if (act === 'newgame') {
+    if (!lotConfirm && lot().n > 0) { lotConfirm = true; return render(); }
+    lotConfirm = false; state.lot = { order: shuffle(LOTERIA.length), n: 0 }; return render();
+  }
   var d = deck(state.tab);
   if (act === 'flip') d.open = !d.open;
   if (act === 'next') { stopTimer(); d.open = false; d.i++; if (d.i >= d.order.length) { d.order = shuffle(d.order.length); d.i = 0; } }
@@ -278,7 +322,7 @@ function start(saved) {
   var s = saved && saved.scores ? saved : null;
   if (!s) { try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
   if (s && s.scores && s.scores.length === 3) {
-    state.scores = s.scores; state.short = !!s.short; state.decks = s.decks || {};
+    state.scores = s.scores; state.short = !!s.short; state.decks = s.decks || {}; state.lot = s.lot || null;
     if (TABS.some(function (t) { return t[0] === s.tab; })) state.tab = s.tab;
   }
   var colors = ['#e6007e', '#ffb300', '#12b5b0', '#fffaf0', '#7ac943'], f = '';
